@@ -3,6 +3,7 @@ from collections import Counter, defaultdict
 import csv
 import gzip
 import hashlib
+import io
 import json
 from pathlib import Path
 import random
@@ -15,23 +16,36 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / ".cache"
 OUT = ROOT / "public/data"
+SOURCES = json.loads((ROOT / "sources.json").read_text(encoding="utf8"))
+
+
+def verify(data, path, source):
+    if hashlib.sha256(data).hexdigest() != source["sha256"]:
+        raise ValueError(f"SHA-256 mismatch for {path}")
+
+
+def snapshot(name):
+    """Read a committed source directly, even when a cached copy exists."""
+    source = SOURCES[name]
+    path = ROOT / source["snapshot"]
+    data = path.read_bytes()
+    verify(data, path, source)
+    return data
 
 
 def download():
     CACHE.mkdir(exist_ok=True)
-    for name, source in json.loads((ROOT / "sources.json").read_text()).items():
+    for name, source in SOURCES.items():
+        if "snapshot" in source:
+            continue
         path = CACHE / name
         if path.exists():
-            data = path.read_bytes()
-        elif "snapshot" in source and (ROOT / source["snapshot"]).exists():
-            data = (ROOT / source["snapshot"]).read_bytes()
+            verify(path.read_bytes(), path, source)
         else:
             print("Downloading", name, flush=True)
             with urllib.request.urlopen(source["url"], timeout=120) as response:
                 data = response.read()
-        if hashlib.sha256(data).hexdigest() != source["sha256"]:
-            raise ValueError(f"SHA-256 mismatch for {path}. Check the pin and remove the bad cache file.")
-        if not path.exists():
+            verify(data, path, source)
             path.write_bytes(data)
 
 
@@ -59,7 +73,7 @@ def hira(s):
 
 def variants():
     table = {}
-    for line in (CACHE / "JPVariants.txt").read_text().splitlines():
+    for line in snapshot("JPVariants.txt").decode("utf8").splitlines():
         if not line.strip() or line.startswith("#"):
             continue
         old, *modern = line.split()
@@ -229,7 +243,7 @@ def join(valid, matches, index, stats, drops):
 def frequencies():
     """Best newspaper frequency band for each exact written form."""
     bands = {}
-    with gzip.open(CACHE / "JMdict_e.gz") as xml:
+    with gzip.open(io.BytesIO(snapshot("JMdict_e.gz"))) as xml:
         for _, elem in ET.iterparse(xml):
             if elem.tag == "k_ele":
                 text = elem.findtext("keb")

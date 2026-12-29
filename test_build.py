@@ -1,6 +1,7 @@
 import csv
 import json
 import unittest
+from unittest.mock import patch
 
 import build
 
@@ -15,6 +16,14 @@ class DatasetTests(unittest.TestCase):
         cls.lookup = {w["characters"]: w for w in cls.words}
         cls.readings = load("readings")
         cls.pairs = load("pairs")
+
+    def test_pinned_variants(self):
+        with patch.object(build, "CACHE", None), patch("urllib.request.urlopen") as request:
+            self.assertEqual("図".translate(build.variants()), "圖")
+            with patch.dict(build.SOURCES["JPVariants.txt"], sha256="0" * 64):
+                with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                    build.variants()
+            request.assert_not_called()
 
     def test_reference_words(self):
         for text, hanja, hangul, kana in [

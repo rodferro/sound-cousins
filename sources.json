@@ -1,5 +1,6 @@
 {
   "JPVariants.txt": {
+    "snapshot": "sources/JPVariants.txt",
     "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/ver.1.2.0/data/dictionary/JPVariants.txt",
     "sha256": "aef8a9d03ada7cd786a5ecf71ebfebb3e34d0520b60c072b2d5ed4564682a5a2"
   },

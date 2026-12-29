@@ -1,6 +1,10 @@
 # Sound Cousins
 
+[Open Sound Cousins](https://rodferro.github.io/sound-cousins/)
+
 The cousin finder compares Korean and Japanese readings of shared characters. Both languages borrowed readings from Chinese. Some compounds were coined in modern Japan and later adopted in Korean. Meanings can differ. All English glosses here describe Japanese usage.
+
+![Sound Cousins compares the Korean reading yaksok and Japanese reading yakusoku for 約束, meaning promise.](docs/cousin-finder.png)
 
 ## Build and check
 

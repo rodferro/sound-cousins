@@ -32,6 +32,14 @@ Browser tests require Google Chrome and a running local server. The suite first 
 
 The [report](report.md) and [exclusion log](dropped.tsv) stay outside the web directory. Counts and percentages apply only to this dataset.
 
+### Local release check
+
+After `npm run build`, run `npm run preview -- --base=/sound-cousins/ --host 127.0.0.1 --port 4182`. In a second terminal, run `URL=http://127.0.0.1:4182/sound-cousins/ npm run test:browser`. This checks both views, the [1200 × 630 sharing image](public/preview.png) and all four local font licenses under the repository path.
+
+The Open Graph and Twitter Card tags target `https://rodferro.github.io/sound-cousins/`. Update the absolute URLs in `index.html` if the release host changes. Local preview does not publish the site.
+
+### Search ranking
+
 English searches prioritize exact glosses, then prefixes and substrings. A trailing parenthetical note is optional in an exact match. Within each English tier, rank by the lowest matching `ke_pri` band for that spelling (nf01 through nf48). Unbanded entries follow ranked ones. Common status and stable dataset order break ties. For example, both 図書館 and 文庫 have nf05.
 
 ## Correspondence map · M2
@@ -40,7 +48,7 @@ Open `#map/endings` for the default view. Phones start in table view. Select any
 
 The finder and map share `splitSounds` in [sounds.ts](src/sounds.ts). A y glide goes with the vowel in both languages. Japanese sh, ch and j stay intact. A base ending in っ is labeled “Double” on the map because its realization depends on the next character. The chart reserves a minimum visible stroke for very small bands. “Rare” means few pairs in this dataset, not necessarily irregular. A band is rare if it has fewer than five pairs or under 5% of its Korean group. If the entire group has fewer than five pairs, the label is “Small sample” instead. The chart hides both labels by default unless the band is selected. Use **Show rare** to reveal all bands. The hidden count measures pairs. Shares use the full Korean group. The table always includes every band.
 
-The [historical note on 十](https://uplopen.com/books/5546/files/1ee53d8f-92ac-4385-ba86-13f74e259350.pdf#page=112) describes earlier Japanese spelling and pronunciation. The percentages on the map are calculated from the pinned data.
+The [historical note on 十 in Vance (2022), p. 94](https://books.google.com/books?id=35alzgEACAAJ) describes earlier Japanese spelling and pronunciation. The percentages on the map are calculated from the pinned data.
 
 ## Data contract
 
@@ -64,8 +72,8 @@ The [MIT License](LICENSE) covers the Sound Cousins code only. Copyright © 2026
 
 ## Sources and reuse
 
-- [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project) supplies Japanese spellings, readings, common flags and glosses. The original [EDRDG XML](https://www.edrdg.org/pub/Nihongo/JMdict_e.gz) supplies the frequency bands.
-- [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project) supplies character readings. Both dictionaries are copyright James William Breen and the Electronic Dictionary Research and Development Group, used under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) per the [EDRDG notice](notices/edrdg.html). The JSON exports come from [scriptin/jmdict-simplified](https://github.com/scriptin/jmdict-simplified/releases/tag/3.6.2%2B20261228215504).
+- [JMdict](https://www.edrdg.org/wiki/JMdict-EDICT_Dictionary_Project.html) supplies Japanese spellings, readings, common flags and glosses. The original [EDRDG XML](https://www.edrdg.org/pub/Nihongo/JMdict_e.gz) supplies the frequency bands.
+- [KANJIDIC2](https://www.edrdg.org/wiki/KANJIDIC_Project.html) supplies character readings. Both dictionaries are copyright James William Breen and the Electronic Dictionary Research and Development Group, used under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) per the [EDRDG notice](notices/edrdg.html). The JSON exports come from [scriptin/jmdict-simplified](https://github.com/scriptin/jmdict-simplified/releases/tag/3.6.2%2B20261228215504).
 - [Kengdic](https://github.com/garfieldnate/kengdic) by Joe Speigle and contributors supplies Korean surfaces and hanja. Its [notice](notices/kengdic.md) offers MPL 2.0 or LGPL 2.0 or later. This project uses [MPL 2.0](notices/MPL-2.0.txt). The exact [source TSV](https://raw.githubusercontent.com/garfieldnate/kengdic/793de2369c9a98b944154eb4695d26854d2de59b/kengdic.tsv) and extraction code in [build.py](build.py) are available for reproducing the Korean subset.
 - [OpenCC JPVariants](https://github.com/BYVoid/OpenCC/blob/ver.1.2.0/data/dictionary/JPVariants.txt) by BYVoid and contributors supplies variant mappings under [Apache 2.0](notices/OpenCC-LICENSE). See the [file notice](notices/JPVariants.txt).
 

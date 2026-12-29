@@ -195,7 +195,7 @@ export function createMap(root: HTMLElement, pairs: Pair[], words: Word[]) {
           tab === 2
             ? `<div class="story"><span lang="ja">十</span><div><h2>Where did the final <i>p</i> go?</h2>
         <p>In Korean, <span lang="ko">십</span> (<i>sip</i>) keeps the old final <i>-p</i>. In Japanese it became <i>-fu</i>, written <span lang="ja">ふ</span>. The consonant faded and the vowels merged. The older <span lang="ja">じふ</span> became <span lang="ja">じゅう</span> (<i>jū</i>).</p>
-        <a href="#map/endings/p/u">Explore <span lang="ko">ㅂ</span> → -u</a> · <a href="https://uplopen.com/books/5546/files/1ee53d8f-92ac-4385-ba86-13f74e259350.pdf#page=112">Historical note</a></div></div>`
+        <a href="#map/endings/p/u">Explore <span lang="ko">ㅂ</span> → -u</a> · <a href="https://books.google.com/books?id=35alzgEACAAJ">Vance (2022), p. 94</a></div></div>`
             : ''
         }
       </section>`

@@ -35,6 +35,32 @@ try {
     }
     await shot('sc')
     await checkPage()
+    if (width === 1366) {
+      const metadata = (selector) => page.locator('meta[' + selector + ']').getAttribute('content')
+      const image = await metadata('property="og:image"')
+      assert.equal(image, 'https://rodferro.github.io/sound-cousins/preview.png')
+      assert.equal(await metadata('name="twitter:image"'), image)
+      assert.equal(await metadata('name="twitter:card"'), 'summary_large_image')
+      const preview = await page.request.get(new URL('preview.png', url).href)
+      assert.equal(preview.status(), 200)
+      assert.match(preview.headers()['content-type'], /image\/png/)
+      const png = await preview.body()
+      assert.equal(png.readUInt32BE(16), 1200)
+      assert.equal(png.readUInt32BE(20), 630)
+
+      await page.click('#credits')
+      const licenses = await page
+        .locator('dialog a[href^="./licenses/"]')
+        .evaluateAll((links) => links.map((link) => link.href))
+      assert.equal(licenses.length, 4)
+      for (const href of licenses) {
+        assert.ok(href.startsWith(new URL('licenses/', url).href))
+        const response = await page.request.get(href)
+        assert.equal(response.status(), 200)
+        assert.match(await response.text(), /SIL OPEN FONT LICENSE/i)
+      }
+      await page.keyboard.press('Escape')
+    }
     const q = page.locator('#q')
     async function select(query, word) {
       await q.fill(query)
@@ -127,7 +153,10 @@ try {
     await page.locator('.details').getByText('Small sample', { exact: true }).waitFor()
     await page.click('[data-view="chart"]')
     assert.equal(await toggle.getAttribute('aria-checked'), 'false')
-    assert.equal(await page.locator('.band[aria-current=true]').getAttribute('href'), '#map/initials/kk/k')
+    assert.equal(
+      await page.locator('.band[aria-current=true]').getAttribute('href'),
+      '#map/initials/kk/k',
+    )
     assert.equal(await page.locator('#hidden-count').innerText(), '131 pairs hidden')
     await page.click('[data-view="table"]')
     await page.click('a[href="#map/endings"]')

@@ -1,5 +1,7 @@
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
 try {
   const url = process.env.URL || 'http://127.0.0.1:5173/'
@@ -31,7 +33,7 @@ try {
     async function shot(name) {
       await page.evaluate(() => document.fonts.ready)
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-      await page.screenshot({ path: '/private/tmp/' + name + width + '.png', fullPage: true })
+      await page.screenshot({ path: join(tmpdir(), name + width + '.png'), fullPage: true })
     }
     await shot('sc')
     await checkPage()

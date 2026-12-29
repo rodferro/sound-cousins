@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="700" viewBox="0 0 1600 700">
+<defs>
+ <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#96aba1"/><stop offset="1" stop-color="#e3e4d9" stop-opacity=".1"/></linearGradient>
+ <linearGradient id="fade" x2="0" y2="1"><stop stop-color="#79948a"/><stop offset="1" stop-color="#bac7ba" stop-opacity=".3"/></linearGradient>
+ <pattern id="lines" width="6" height="5" patternUnits="userSpaceOnUse"><path d="M0 1H6" stroke="#fbf7eb" stroke-width=".8" opacity=".5"/></pattern>
+ <pattern id="hatch" width="5" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M1 0V9" stroke="#f9f6eb" stroke-width=".8" opacity=".62"/></pattern>
+ <path id="ridge" d="M0 195l24 13 12 3 28 21 16 6 14 14 10 3 22 18 7-1 8 3 13-4 8 2 14-7 13 1 6-6 19-1 6-6 20-2 16-7 6 1 9-10 16-4 17-12 17 2 22-14 11 2 9-6 14 2 15-5 12 2 130 90l280 450H0Z"/>
+ <path id="front" d="M0 292l22 14 4-1 14 9 8 3 10 14 15 2 6 8 11 1 12 10 20 4 11 6 20 2 11 4 22 1 13 9 12 10 17 3 8 5 15 2 20 13 10 1 16 7 16 9 8 8 13 2 10 8 39 6 125 68l390 245H0Z"/>
+ <path id="close" d="M0 417l13 2 7 6 15 1 22 8 10 7 6-1 17 10 12 2 23 15 19 7 39 24 20 5 20 8 31 13 40 3 24 7 44 4 27 7 51 15 40 23 60 32 80 29q150 43 220 135H0Z"/>
+ <path id="bird" d="M0 4q10-3 16 3Q20 0 33 0Q22 2 16 11Q11 5 0 4" fill="#53675e"/>
+ <g id="pine" fill="#5c796e"><path d="M-1 0V-12l-10 3 6-6-4 1 5-6-4 1 5-7-3 1 5-9-3 2 4-12 4 12-3-2 5 9-3-1 5 7-4-1 5 6-4-1 6 6-10-3V0Z"/></g>
+ <g id="grove">
+ <use xlink:href="#pine" transform="translate(0 7) scale(.7 1.1)"/>
+ <use xlink:href="#pine" transform="translate(12 9) scale(.55 .75)"/>
+ <use xlink:href="#pine" transform="translate(26 15) scale(.96 1.5)"/>
+ <use xlink:href="#pine" transform="translate(36 19) scale(.5 .7)"/>
+ <use xlink:href="#pine" transform="translate(50 24) scale(.7 1.2)"/>
+ <use xlink:href="#pine" transform="translate(63 26) scale(.8 .85)"/>
+ <use xlink:href="#pine" transform="translate(76 33) scale(.55 .7)"/>
+ </g>
+ <linearGradient id="horizon" gradientUnits="userSpaceOnUse" x1="330" x2="690" y1="0" y2="0">
+   <stop stop-color="white"/><stop offset="1" stop-color="black"/>
+ </linearGradient>
+ <mask id="edge" maskUnits="userSpaceOnUse" x="0" y="0" width="940" height="900"><rect width="940" height="900" fill="url(#horizon)"/></mask>
+ <g id="bank" mask="url(#edge)">
+ <use xlink:href="#ridge" fill="url(#mist)" opacity=".52"/>
+ <use xlink:href="#ridge" fill="url(#hatch)" opacity=".54"/>
+ <use xlink:href="#front" fill="url(#mist)" opacity=".77"/>
+ <use xlink:href="#front" fill="url(#hatch)" opacity=".65"/>
+ <use xlink:href="#close" fill="url(#fade)" opacity=".64"/>
+ <use xlink:href="#close" fill="url(#hatch)" opacity=".6"/>
+ <path d="M0 529q52 12 110 46t160 39q28 2 89 22l45 11 35 4 118 42l160 100H0Z" fill="url(#fade)"/>
+ <g opacity=".71">
+ <use xlink:href="#grove" transform="translate(-10 529) scale(1.25)"/>
+ <use xlink:href="#grove" transform="translate(88 567) scale(.8)"/>
+ <use xlink:href="#grove" transform="translate(140 591) scale(.64)"/>
+ <use xlink:href="#grove" transform="translate(192 601) scale(.4)"/>
+ <use xlink:href="#grove" transform="translate(240 612) scale(.3)"/>
+ </g>
+ </g>
+<clipPath id="disc"><circle cx="1439" cy="183" r="67"/></clipPath>
+</defs>
+<circle cx="1439" cy="183" r="67" fill="#e59170" opacity=".67"/>
+<circle cx="1439" cy="183" r="67" fill="url(#lines)"/>
+<g clip-path="url(#disc)" fill="#f8f6ef"><path d="M1320 199h107l-15 4h-92zm103 17h150v6h-128z"/></g>
+<g opacity=".76"><use xlink:href="#bird" transform="translate(109 113) rotate(10)"/><use xlink:href="#bird" transform="translate(155 94) scale(.74)"/><use xlink:href="#bird" transform="translate(191 124) scale(.55) rotate(-10)"/></g>
+<g opacity=".72">
+ <use xlink:href="#bank" transform="translate(0 12)"/>
+ <use xlink:href="#bank" transform="translate(1600 -10) scale(-.82 1.14)"/>
+</g>
+</svg>

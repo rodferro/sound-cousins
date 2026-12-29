@@ -1,0 +1,23 @@
+{
+  "JPVariants.txt": {
+    "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/ver.1.2.0/data/dictionary/JPVariants.txt",
+    "sha256": "aef8a9d03ada7cd786a5ecf71ebfebb3e34d0520b60c072b2d5ed4564682a5a2"
+  },
+  "jmdict-eng.zip": {
+    "url": "https://github.com/scriptin/jmdict-simplified/releases/download/3.6.2%2B20261228215504/jmdict-eng-3.6.2%2B20261228215504.json.zip",
+    "sha256": "774e75019d483ae92bd1eb8b1065c33b862566bb12c7bc336fec05560dd3f4e4"
+  },
+  "kanjidic2-en.zip": {
+    "url": "https://github.com/scriptin/jmdict-simplified/releases/download/3.6.2%2B20261228215504/kanjidic2-en-3.6.2%2B20261228215504.json.zip",
+    "sha256": "4bf670c32c3a7575857853f70f6c97de4289c53c5d444d45de3d3a4440b601ec"
+  },
+  "kengdic.tsv": {
+    "url": "https://raw.githubusercontent.com/garfieldnate/kengdic/793de2369c9a98b944154eb4695d26854d2de59b/kengdic.tsv",
+    "sha256": "d23236d5676f506514721e605534647ba4735a85bbb76b9e12d1ec067b8cfdb4"
+  },
+  "JMdict_e.gz": {
+    "url": "https://www.edrdg.org/pub/Nihongo/JMdict_e.gz",
+    "snapshot": "sources/JMdict_e-2026-12-29.gz",
+    "sha256": "d658118bd85c1a3482c4f98d48890475ba080168f584c1d47fa2680d256a7858"
+  }
+}

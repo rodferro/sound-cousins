@@ -1,0 +1,15 @@
+.cache/
+.venv/
+__pycache__/
+node_modules/
+dist/
+.DS_Store
+*.log
+*.log.*
+logs/
+test-results/
+playwright-report/
+screenshots/
+tests/**/*.png
+tests/**/*.jpg
+tests/**/*.webp

@@ -1,0 +1,121 @@
+import { chromium } from 'playwright-core'
+import assert from 'node:assert/strict'
+const browser = await chromium.launch({ channel: 'chrome', headless: true })
+try {
+  const url = process.env.URL || 'http://127.0.0.1:5173/'
+  for (const [width, height] of [
+    [1366, 900],
+    [390, 844],
+    [320, 690],
+    [1024, 768],
+  ]) {
+    const page = await browser.newPage({
+      viewport: { width, height },
+      isMobile: width < 600,
+      hasTouch: width < 600,
+    })
+    page.setDefaultTimeout(3500)
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e))
+    page.on('response', (r) => {
+      if (!r.ok() && r.status() !== 304) errors.push([r.status(), r.url()])
+    })
+    async function checkPage() {
+      await page.evaluate(() => document.fonts.ready)
+      await page.waitForLoadState('networkidle')
+      assert.deepEqual(errors, [])
+    }
+    await page.route('**/*', (route) => route.continue())
+    await page.goto(url)
+    await page.waitForSelector('.column')
+    async function shot(name) {
+      await page.evaluate(() => document.fonts.ready)
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      await page.screenshot({ path: '/private/tmp/' + name + width + '.png', fullPage: true })
+    }
+    await shot('sc')
+    await checkPage()
+    const q = page.locator('#q')
+    async function select(query, word) {
+      await q.fill(query)
+      await q.press('Enter')
+      await page.waitForFunction((w) => document.title.startsWith(w + ' ·'), word, {
+        timeout: 2000,
+      })
+    }
+    await select('gakkou', '学校')
+    assert.match(await page.locator('.notes').innerText(), /gaku becomes gak- before k/)
+    await shot('school')
+
+    await select('student', '学生')
+    assert.match(await page.locator('.meaning .gloss-note').innerText(), /university/)
+    await q.fill('北京')
+    assert.equal(await page.locator('#match0 .usual-search').innerText(), 'Usually ペキン, Beijing')
+    await select('北京', '北京')
+    assert.match(await page.locator('.usual').innerText(), /Usually read ペキン/)
+    await page.click('#theme')
+    await shot('beijing')
+    await page.click('#theme')
+    await select('도서관', '図書館')
+    await page.click('#readings')
+    assert.match(await page.locator('.expanded').innerText(), /ず/)
+    await shot('library')
+    await select('一問一答', '一問一答')
+    await shot('four')
+    await page.locator('[data-part]').first().click()
+    await page.waitForSelector('.details')
+    assert.match(page.url(), /map\/initials/)
+    assert.equal(await page.locator('.sample').first().getAttribute('href'), '#一問一答')
+    await page.click('#finder-link')
+    await page.click('#map-link')
+    await page.waitForSelector('.story')
+    const phone = width < 701
+    assert.equal(await page.locator('table').isVisible(), phone)
+    if (phone) assert.equal(await page.locator('.grid-wrap').evaluate((e) => e.scrollTop), 0)
+    await shot('map')
+    assert.equal(await page.locator('.sample strong').first().innerText(), '十')
+    await page.click('[data-step="1"]')
+    assert.match(await page.locator('.pager').innerText(), /2 \/ 13/)
+    await page.click('[data-step="-1"]')
+    if (phone) await page.click('[data-view="chart"]')
+    assert.equal(await page.locator('.band').count(), 31)
+    await page.click('.band[href="#map/endings/k/ku"]', { force: true })
+    await page.waitForSelector('.band[href="#map/endings/k/ku"][aria-current="true"]')
+    await shot('chart')
+    await page.click('[data-view="table"]')
+    await page.locator('tr:has(.rare) a').first().click()
+    await page.waitForSelector('.details .rare')
+    await page.click('[data-sort="3"]')
+    assert.equal(await page.locator('tbody tr:first-child td:last-child').innerText(), '100%')
+    await page.click('a[href="#map/vowels"]')
+    await page.waitForFunction(() => document.title.startsWith('Vowels'))
+    await page.click('[data-view="chart"]')
+    await shot('vowels')
+    await page.locator('.sample').first().click()
+    await page.waitForSelector('#finder:not([hidden])')
+    await q.fill('駅前')
+    await page
+      .locator('#matches')
+      .getByText(/native Japanese/)
+      .waitFor({ timeout: 2000 })
+    await q.press('Escape')
+    await page.click('#random')
+    assert.equal(await page.locator('.usual').count(), 0)
+    if (width === 1366) {
+      await checkPage()
+      await page.goto(url + '?direct#map/endings')
+      await page.waitForSelector('.story')
+      await checkPage()
+      await page.click('#theme')
+      await shot('darkmap')
+      await page.locator('.band[href="#map/endings/m/n"]').focus()
+      await page.keyboard.press('Enter')
+      await page.waitForSelector('.band[href="#map/endings/m/n"][aria-current="true"]')
+      assert.match(await page.locator('.details').innerText(), /100%/)
+    }
+    await checkPage()
+    await page.close()
+  }
+} finally {
+  await browser.close()
+}

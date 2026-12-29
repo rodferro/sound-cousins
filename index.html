@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore how Korean and Japanese pronounce shared Chinese characters, one sound at a time."
+    />
+    <title>Sound Cousins · Cousin finder</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <script type="module" src="./src/main.ts"></script>
+  </head>
+  <body>
+    <div class="landscape" aria-hidden="true"></div>
+    <header>
+      <a class="brand" href="./"
+        ><img src="./mark.svg" alt="" width="39" height="39" />Sound Cousins</a
+      >
+      <nav class="views" aria-label="Explore">
+        <a id="finder-link" href="#約束" aria-current="page">Cousin finder</a>
+        <a id="map-link" href="#map/endings">Correspondence map</a>
+      </nav>
+      <nav aria-label="Site">
+        <button id="about">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9.6 9a2.45 2.45 0 1 1 4.1 1.8c-1.2 1-1.7 1-1.7 2.7M12 16.8v.1" /></svg
+          >How it works
+        </button>
+        <button id="theme" aria-label="Toggle dark mode" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z" /></svg>
+        </button>
+      </nav>
+    </header>
+    <main id="finder">
+      <h1 class="sr">Cousin finder</h1>
+      <form role="search">
+        <div class="search">
+          <button aria-label="Search" type="submit">
+            <svg viewBox="0 0 24 24">
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15.5 15.5 5 5" />
+            </svg>
+          </button>
+          <input
+            id="q"
+            aria-label="Search characters, Korean, Japanese, romanization or English"
+            autocomplete="off"
+            placeholder="Search Korean, Japanese, or English…"
+            role="combobox"
+            aria-expanded="false"
+            aria-autocomplete="list"
+            aria-controls="matches"
+            spellcheck="false"
+          />
+          <kbd>/</kbd><button type="button" id="clear" aria-label="Clear search" hidden>×</button>
+          <div id="matches" role="listbox" aria-label="Matching words" hidden></div>
+        </div>
+        <button type="button" id="random" disabled>
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2.2 0 3.8-2 5.1-3.7M14 9.5c1.3-2 2.6-3.5 4.5-3.5H21m-3-3 3 3-3 3"
+            /></svg
+          >Surprise me
+        </button>
+      </form>
+      <div class="sr" id="status" role="status"></div>
+      <article id="result" aria-label="Word comparison">
+        <p class="loading">Loading readings…</p>
+      </article>
+      <div class="examples">
+        <span>Try</span><button>学校</button><button>図書館</button><button>理由</button
+        ><button>三角</button>
+      </div>
+    </main>
+    <main id="map" hidden></main>
+    <footer>
+      <p>Korean is romanized syllable by syllable. <button id="speech">Why?</button></p>
+      <p>
+        Data from
+        <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project">JMdict</a>,
+        <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project">KANJIDIC2</a>,
+        <a href="https://github.com/garfieldnate/kengdic">kengdic</a> &amp;
+        <a href="https://github.com/BYVoid/OpenCC">OpenCC</a> ·
+        <button id="credits">Credits</button>
+      </p>
+    </footer>
+    <dialog aria-labelledby="dialog-title">
+      <button id="close" aria-label="Close">×</button>
+      <h2 id="dialog-title"></h2>
+      <div id="content"></div>
+    </dialog>
+  </body>
+</html>

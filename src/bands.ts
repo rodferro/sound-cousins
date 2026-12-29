@@ -1,0 +1,72 @@
+import { splitSounds } from './sounds.ts'
+
+export type Pair = { character: string; korean: string; base: string; examples: number[] }
+export type Band = {
+  ko: string
+  ja: string
+  pairs: Pair[]
+  total: number
+  share: number
+  exception: boolean
+}
+export const tabs = ['initials', 'vowels', 'endings']
+const hangul: Record<string, string>[] = [
+  {
+    g: 'ㄱ',
+    kk: 'ㄲ',
+    n: 'ㄴ',
+    d: 'ㄷ',
+    r: 'ㄹ',
+    m: 'ㅁ',
+    b: 'ㅂ',
+    s: 'ㅅ',
+    ss: 'ㅆ',
+    ch: 'ㅊ',
+    j: 'ㅈ',
+    k: 'ㅋ',
+    t: 'ㅌ',
+    p: 'ㅍ',
+    h: 'ㅎ',
+  },
+  Object.fromEntries(
+    'a ae ya yae eo e yeo ye o wa wae oe yo u wo we wi yu eu ui i'
+      .split(' ')
+      .map((v, i) => [v, String.fromCharCode(0x314f + i)]),
+  ),
+  { k: 'ㄱ', n: 'ㄴ', l: 'ㄹ', m: 'ㅁ', p: 'ㅂ', ng: 'ㅇ' },
+]
+export function jamo(tab: number, s: string) {
+  return hangul[tab][s] || ''
+}
+export function sound(tab: number, s: string) {
+  if (!s) return 'None'
+  if (s === 'っ') return 'Double'
+  return tab === 2 ? '-' + s : tab === 0 ? s + '-' : s
+}
+export function key(tab: number, ko: string, ja: string) {
+  return 'map/' + tabs[tab] + '/' + (ko || '_') + '/' + (ja || '_')
+}
+export function bandLink(tab: number, korean: string, base: string) {
+  const { ko, ja } = splitSounds(korean, base)
+  return '#' + key(tab, ko[tab], ja[tab])
+}
+export function bands(pairs: Pair[], tab: number) {
+  const totals = new Map<string, number>()
+  const groups = new Map<string, Band>()
+  for (const p of pairs) {
+    const { ko, ja } = splitSounds(p.korean, p.base)
+    const k = ko[tab],
+      j = ja[tab],
+      id = key(tab, k, j)
+    totals.set(k, (totals.get(k) || 0) + 1)
+    if (!groups.has(id))
+      groups.set(id, { ko: k, ja: j, pairs: [], total: 0, share: 0, exception: false })
+    groups.get(id)!.pairs.push(p)
+  }
+  for (const group of groups.values()) {
+    group.total = totals.get(group.ko)!
+    group.share = group.pairs.length / group.total
+    group.exception = group.share < 0.05 || group.pairs.length < 5
+  }
+  return [...groups.values()]
+}

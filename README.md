@@ -1,84 +1,67 @@
 # Sound Cousins
 
-[Open Sound Cousins](https://rodferro.github.io/sound-cousins/)
+**Same characters, different voices.** Why is 約束 *yaksok* in Korean and *yakusoku* in Japanese?
 
-The cousin finder compares Korean and Japanese readings of shared characters. Both languages borrowed readings from Chinese. Some compounds were coined in modern Japan and later adopted in Korean. Meanings can differ. All English glosses here describe Japanese usage.
+Korean and Japanese both borrowed readings for Chinese characters from Chinese, and those readings still resemble each other in regular ways. Sound Cousins lines them up, one sound at a time. You don't need to read either language.
 
-![Sound Cousins compares the Korean reading yaksok and Japanese reading yakusoku for 約束, meaning promise.](docs/cousin-finder.png)
+**[Open Sound Cousins](https://rodferro.github.io/sound-cousins/)**
 
-## Build and check
+![The finder compares the Korean reading yaksok and the Japanese reading yakusoku for 約束, meaning promise.](docs/cousin-finder.png)
 
-Use Python 3.10 or newer. The build uses only the standard library. On machines with only `python3`, create and activate a virtual environment first with `python3 -m venv .venv` and `source .venv/bin/activate`.
+## What you can do
 
-```sh
-python build.py
-python -m unittest -v
-```
+- **Find a word.** Search in English, Hangul, kana, Chinese characters or romanized text, and see how each character sounds in both languages.
+- **Explore the patterns.** The correspondence map shows what each Korean sound became in Japanese, with examples.
+- **Get surprised.** Jump to a random common word.
 
-The build verifies five inputs pinned by URL and SHA-256 in [sources.json](sources.json). Four are downloaded on first use. EDRDG replaces its XML daily, so the original [JMdict_e snapshot](sources/JMdict_e-2026-12-29.gz) is stored outside the public site and checked against the same manifest. Subsequent builds verify the same bytes in `.cache/` and can run offline. When changing pins, remove stale cache entries and review the source notices and schema. The ZIP reader expects the pinned one-entry-per-line JSON layout.
+Good places to start: 学校 (school), 図書館 (library) and 理由 (reason).
 
-The build requires at least 14,000 aligned spellings and 95% alignment among shared spellings. It also requires the four JSON files together to fit below 1,500,000 bytes when individually gzip-compressed. The finder loads words and readings on startup, fetching the exclusion index only when needed. Local web fonts use Unicode ranges to load the subsets needed for the displayed text.
+## What the data shows
 
-## Cousin finder · M1
+The dataset has 17,324 shared words and 3,097 distinct reading pairs. Endings are the most regular part:
 
-Use Node 22.18+ and npm. After building the dictionaries, run the following commands.
+| Korean ending | Japanese ending | Share of pairs |
+|---|---|---:|
+| ㅁ *-m* | *-n* | 100% |
+| ㄴ *-n* | *-n* | 99.8% |
+| ㄱ *-k* | *-ku* or *-ki* | 96.8% |
+| ㅇ *-ng* | *-u* or *-i* | 96.2% |
+| ㄹ *-l* | *-tsu* or *-chi* | 95.4% |
+| ㅂ *-p* | *-u* | 78.5% |
+
+Each pair counts once, however many words use it. These figures describe this dataset, not either language as a whole.
+
+## Keep in mind
+
+- **The readings are cousins, not always the words.** Some shared words were coined in modern Japan and later adopted in Korean. Neither language comes from the other.
+- **Meanings can differ.** The English definitions describe Japanese usage.
+- **Korean is romanized one syllable at a time**, so it lines up with the characters. Natural speech can sound different.
+- **The matching is automatic.** It has been spot-checked, not reviewed word by word. If something looks wrong, please open an issue.
+
+## Run it locally
+
+You need Node 22.18 or newer. The data is already in the repository.
 
 ```sh
 npm ci
-npm test
-npm run build
-npm run preview
+npm run dev
 ```
 
-Open the local preview to check desktop and phone layouts. Try 約束, 学校, 北京, 今日, 大人 and 駅前. Click a sound to inspect its correspondence. Press / to focus search, arrow keys to navigate suggestions, Enter to select and Escape to dismiss. The URL hash links to a selected spelling. Surprise me draws only common words whose aligned reading is the top-ranked reading.
+To rebuild the data, run the tests or check a release, see the [technical notes](docs/technical.md).
 
-Browser tests require Google Chrome and a running local server. The suite first estimates each view’s cold download by gzipping each response body in a fresh Chrome context, then runs the interface checks. Use the production build to check the 1,500,000-byte budget. With the production preview running, use `URL=http://127.0.0.1:4173/ npm run test:browser` in another terminal. With the default development server, use `npm run test:browser` (port 5173). Use `npm run dev` for development. Vite builds to `dist/` with relative paths for GitHub Pages.
+## Sources and licenses
 
-The [report](report.md) and [exclusion log](dropped.tsv) stay outside the web directory. Counts and percentages apply only to this dataset.
+| Source | Used for | License |
+|---|---|---|
+| [JMdict](https://www.edrdg.org/wiki/JMdict-EDICT_Dictionary_Project.html) | Japanese words, meanings and frequency | [CC BY-SA 4.0](notices/edrdg.html) |
+| [KANJIDIC2](https://www.edrdg.org/wiki/KANJIDIC_Project.html) | Character readings | [CC BY-SA 4.0](notices/edrdg.html) |
+| [Kengdic](https://github.com/garfieldnate/kengdic) | Korean words | [MPL 2.0](notices/MPL-2.0.txt) |
+| [OpenCC](https://github.com/BYVoid/OpenCC) | Old and new character forms | [Apache 2.0](notices/OpenCC-LICENSE) |
 
-### Local release check
+JMdict and KANJIDIC2 are copyright James William Breen and the Electronic Dictionary Research and Development Group. Their JSON exports come from [jmdict-simplified](https://github.com/scriptin/jmdict-simplified). Kengdic is by Joe Speigle and contributors, and OpenCC is by BYVoid and contributors.
 
-After `npm run build`, run `npm run preview -- --base=/sound-cousins/ --host 127.0.0.1 --port 4182`. In a second terminal, run `URL=http://127.0.0.1:4182/sound-cousins/ npm run test:browser`. This checks both views, the [1200 × 630 sharing image](public/preview.png) and all four local font licenses under the repository path.
+- **Code:** [MIT](LICENSE), copyright 2026 Rodrigo Ferro.
+- **Combined dataset:** [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The original sources keep their own licenses.
+- **Fonts:** see the [font licenses](public/licenses).
 
-The Open Graph and Twitter Card tags target `https://rodferro.github.io/sound-cousins/`. Update the absolute URLs in `index.html` if the release host changes. Local preview does not publish the site.
-
-### Search ranking
-
-English searches prioritize exact glosses, then prefixes and substrings. A trailing parenthetical note is optional in an exact match. Within each English tier, rank by the lowest matching `ke_pri` band for that spelling (nf01 through nf48). Unbanded entries follow ranked ones. Common status and stable dataset order break ties. For example, both 図書館 and 文庫 have nf05.
-
-## Correspondence map · M2
-
-Open `#map/endings` for the default view. Phones start in table view. Select any band or row to see its share among all pairs with the same Korean sound. By default, the table lists the largest bands first and groups absent Korean sounds at the end. Sorting by a column applies to every row. Follow a sample to its word, or select a sound in the finder to highlight its base correspondence. For example, the doubled がっ in 学校 links to `#map/endings/k/ku` using がく.
-
-The finder and map share `splitSounds` in [sounds.ts](src/sounds.ts). A y glide goes with the vowel in both languages. Japanese sh, ch and j stay intact. A base ending in っ is labeled “Double” on the map because its realization depends on the next character. The chart reserves a minimum visible stroke for very small bands. “Rare” means few pairs in this dataset, not necessarily irregular. A band is rare if it has fewer than five pairs or under 5% of its Korean group. If the entire group has fewer than five pairs, the label is “Small sample” instead. The chart hides both labels by default unless the band is selected. Use **Show rare** to reveal all bands. The hidden count measures pairs. Shares use the full Korean group. The table always includes every band.
-
-The [historical note on 十 in Vance (2022), p. 94](https://books.google.com/books?id=35alzgEACAAJ) describes earlier Japanese spelling and pronunciation. The percentages on the map are calculated from the pinned data.
-
-## Data contract
-
-- [words.json](public/data/words.json) contains one record per matched spelling. IDs are zero-based array positions within this build. Each part is `[Hangul syllable, base on'yomi, surface kana, change or null]`. Concatenate surface kana to recover the full reading. When the highest-ranked reading for this exact spelling differs, `usual` gives its original kana and associated gloss.
-- [pairs.json](public/data/pairs.json) contains one record per distinct Japanese character, Korean syllable and base on'yomi. Each record has all distinct example IDs. Count each record once for the map.
-- [readings.json](public/data/readings.json) lists on'yomi in hiragana for the included characters. The word's part identifies the reading in use.
-
-- [missing.json](public/data/missing.json) covers Korean-only records, unverified readings, failed alignments and spelling variants.
-
-## Selection and limitations
-
-The build normalizes lookup keys with NFKC and reverses OpenCC's old-to-new mapping, grouping forms that share a modern glyph such as 弁. Additional glyph variants in `variants()` cover spellings paired in JMdict, including 寫眞 and 写真. Output preserves the original Korean hanja and prefers modern JMdict spellings.
-
-Korean rows must contain two to four characters and the same number of Hangul syllables. Each syllable must match a KANJIDIC2 reading directly or through the initial sound rule. The build also recognizes 열 and 율 after a vowel or ㄴ. It does not infer internal compound boundaries. Missing readings are logged separately from disagreements. The pipeline never substitutes an unchecked pronunciation. When several Korean readings remain, it prefers the initial-rule form and then source order. The log retains the alternatives.
-
-JMdict spelling and kana restrictions apply. Common and preferred forms take priority, with source order breaking ties. Both the selected spelling and reading must be flagged common. The gloss is the first applicable English gloss. The aligner tries on'yomi in dictionary order and allows voicing, p-sounds and doubling at character boundaries. A failed spelling is flagged as a likely native reading only if adding kun readings allows a full segmentation. Other failures remain unclassified. These labels are heuristic. A successful sound match alone cannot establish etymology or shared meaning.
-
-## Licensing
-
-The [MIT License](LICENSE) covers the Sound Cousins code only. Copyright © 2026 Rodrigo Ferro. The derived dataset remains under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Source dictionaries, mapping files and fonts retain their own licenses.
-
-## Sources and reuse
-
-- [JMdict](https://www.edrdg.org/wiki/JMdict-EDICT_Dictionary_Project.html) supplies Japanese spellings, readings, common flags and glosses. The original [EDRDG XML](https://www.edrdg.org/pub/Nihongo/JMdict_e.gz) supplies the frequency bands.
-- [KANJIDIC2](https://www.edrdg.org/wiki/KANJIDIC_Project.html) supplies character readings. Both dictionaries are copyright James William Breen and the Electronic Dictionary Research and Development Group, used under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) per the [EDRDG notice](notices/edrdg.html). The JSON exports come from [scriptin/jmdict-simplified](https://github.com/scriptin/jmdict-simplified/releases/tag/3.6.2%2B20261228215504).
-- [Kengdic](https://github.com/garfieldnate/kengdic) by Joe Speigle and contributors supplies Korean surfaces and hanja. Its [notice](notices/kengdic.md) offers MPL 2.0 or LGPL 2.0 or later. This project uses [MPL 2.0](notices/MPL-2.0.txt). The exact [source TSV](https://raw.githubusercontent.com/garfieldnate/kengdic/793de2369c9a98b944154eb4695d26854d2de59b/kengdic.tsv) and extraction code in [build.py](build.py) are available for reproducing the Korean subset.
-- [OpenCC JPVariants](https://github.com/BYVoid/OpenCC/blob/ver.1.2.0/data/dictionary/JPVariants.txt) by BYVoid and contributors supplies variant mappings under [Apache 2.0](notices/OpenCC-LICENSE). See the [file notice](notices/JPVariants.txt).
-
-Sound Cousins licenses its original selection, alignments, annotations and combined dataset under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The underlying contributions retain their licenses, including MPL 2.0 for the Korean source material. The build filters, normalizes, joins, segments and indexes the sources as described above. Preserve attribution, source access and license notices when redistributing. The site includes these credits and links. Font notices are in [public/licenses](public/licenses).
+If you reuse the data, keep these credits and notices. The [technical notes](docs/technical.md) list the exact versions and how the sources were changed.

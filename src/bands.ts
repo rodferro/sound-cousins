@@ -71,3 +71,12 @@ export function bands(pairs: Pair[], tab: number) {
   }
   return [...groups.values()]
 }
+
+export function chartBands(rows: Band[], selected: Band, showRare: boolean) {
+  const visible = rows.filter((b) => showRare || !b.badge || b === selected)
+  const hidden = rows.reduce(
+    (count, b) => count + (!showRare && b.badge && b !== selected ? b.pairs.length : 0),
+    0,
+  )
+  return { visible, hidden }
+}

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { bands, bandLink, key } from '../src/bands.ts'
+import { bands, chartBands, bandLink, key } from '../src/bands.ts'
 const pairs = JSON.parse(readFileSync('public/data/pairs.json'))
 for (const tab of [2, 0, 1])
   test('one occurrence per pair, part ' + tab, () => {
@@ -53,4 +53,21 @@ test('Small sample takes precedence below five pairs in the Korean group', () =>
   assert.equal(group(5).badge, '')
   const rows = bands(pairs, 0)
   assert.equal(rows.find((b) => b.ko === 'kk').badge, 'Small sample')
+})
+
+test('chart filters keep the selected band and count hidden pairs without changing shares', () => {
+  for (const [tab, count] of [[0, 132], [1, 202], [2, 64]]) {
+    const rows = bands(pairs, tab)
+    const ordinary = rows.find((b) => !b.badge)
+    const filtered = chartBands(rows, ordinary, false)
+    assert.equal(filtered.hidden, count)
+    assert.ok(filtered.visible.every((b) => !b.badge))
+    for (const selected of rows.filter((b) => b.badge)) {
+      const { visible, hidden } = chartBands(rows, selected, false)
+      assert.ok(visible.includes(selected))
+      assert.equal(hidden, count - selected.pairs.length)
+      assert.equal(visible.reduce((n, b) => n + b.pairs.length, hidden), pairs.length)
+    }
+    assert.deepEqual(chartBands(rows, ordinary, true), { visible: rows, hidden: 0 })
+  }
 })

@@ -1,4 +1,4 @@
-import { bands, jamo, key, sound, tabs, type Band, type Pair } from './bands.ts'
+import { bands, chartBands, jamo, key, sound, tabs, type Band, type Pair } from './bands.ts'
 import { korean, roman, type Word } from './sounds.ts'
 
 const colors = [
@@ -34,7 +34,8 @@ const rare = (b: Band) => (b.badge ? `<span class="rare">${b.badge}</span>` : ''
 const title = (s: string) => s[0].toUpperCase() + s.slice(1)
 const pageSize = 5
 
-function chart(rows: Band[], tab: number, selected: Band) {
+function chart(all: Band[], tab: number, selected: Band, showRare: boolean) {
+  const { visible: rows, hidden } = chartBands(all, selected, showRare)
   // Include new sounds on a dictionary refresh even if absent from the preferred layout.
   const names = order[tab].map((list, i) => [
     ...new Set([
@@ -96,13 +97,18 @@ function chart(rows: Band[], tab: number, selected: Band) {
       const d = `M${x},${start} C270,${start} 290,${finish} ${end},${finish}`
       if (selected === b)
         overlay = `<path fill="none" pointer-events="none" d="${d}" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="4 6"/>`
-      paths += `<a href="#${key(tab, b.ko, b.ja)}" data-id="${rows.indexOf(b)}" class="band" aria-label="${description(tab, b)}" aria-current="${selected === b}">
+      paths += `<a href="#${key(tab, b.ko, b.ja)}" data-id="${all.indexOf(b)}" class="band" aria-label="${description(tab, b)}" aria-current="${selected === b}">
       <title>${description(tab, b)}</title>
       <path d="${d}" stroke="transparent" stroke-width="${Math.max(5, thickness)}"/>
       <path d="${d}" stroke="${colors[i % colors.length]}" stroke-width="${Math.max(0.85, thickness)}"/>
       </a>`
     }
-  return `<div class="flow"><div class="axis"><span>Korean</span><span>Japanese</span></div>
+  return `<div class="flow">
+   <div class="rare-filter">
+     <button type="button" role="switch" aria-checked="${showRare}" aria-describedby="hidden-count"><i aria-hidden="true"></i>Show rare</button>
+     <span id="hidden-count">${hidden} ${hidden === 1 ? 'pair' : 'pairs'} hidden</span>
+   </div>
+   <div class="axis"><span>Korean</span><span>Japanese</span></div>
    <svg aria-label="${title(tabs[tab])} by distinct reading pair" viewBox="0 0 ${width} ${height}">${paths}${marks}${overlay}</svg>
    <p class="hover-note">Select a band to see its characters and examples.</p></div>`
 }
@@ -123,6 +129,7 @@ export function createMap(root: HTMLElement, pairs: Pair[], words: Word[]) {
     view = mobile.matches ? 'table' : 'chart'
     if (selected) draw()
   }
+  let showRare = false
   let source: Word | undefined
   let sort = 2,
     direction = -1,
@@ -186,8 +193,8 @@ export function createMap(root: HTMLElement, pairs: Pair[], words: Word[]) {
         <p>See how Korean and Japanese sounds match across ${pairs.length.toLocaleString('en-US')} distinct reading pairs.</p>
         <div class="toolbar"><div class="categories" role="group" aria-label="Sound part">${[2, 0, 1].map((i) => `<a href="#map/${tabs[i]}" aria-current="${i === tab}">${title(tabs[i])}</a>`).join('')}</div>
         <div class="switch" role="group" aria-label="Map view">${['chart', 'table'].map((v) => `<button data-view="${v}" aria-pressed="${view === v}">${title(v)}</button>`).join('')}</div></div>
-        <div class="workspace">${view === 'chart' ? chart(rows, tab, selected) : table()}${details()}</div>
-        <p class="map-note">Each character, Korean reading and base on’yomi counts once, however many words use it. Band widths represent pair counts. Very thin bands have a minimum visible width. Shares refer to the Korean sound in this dataset. “Rare” means few pairs in this dataset, not necessarily irregular. It marks fewer than five pairs or under 5% of the Korean sound’s pairs. “Small sample” means the Korean sound has fewer than five pairs in total. “None” means no sound in that position. “Double” marks a doubled consonant.</p>
+        <div class="workspace">${view === 'chart' ? chart(rows, tab, selected, showRare) : table()}${details()}</div>
+        <p class="map-note">Each character, Korean reading and base on’yomi counts once, however many words use it. Band widths represent pair counts. Very thin bands have a minimum visible width. Shares refer to the Korean sound in this dataset. “Rare” means few pairs in this dataset, not necessarily irregular. It marks fewer than five pairs or under 5% of the Korean sound’s pairs. “Small sample” means the Korean sound has fewer than five pairs in total. Show rare includes both labels. Selected bands always stay visible. “None” means no sound in that position. “Double” marks a doubled consonant.</p>
         ${
           tab === 2
             ? `<div class="story"><span lang="ja">十</span><div><h2>Where did the final <i>p</i> go?</h2>
@@ -224,7 +231,11 @@ export function createMap(root: HTMLElement, pairs: Pair[], words: Word[]) {
   root.onclick = (e) => {
     const target = (e.target as Element).closest('button,a')
     if (!target) return
-    if (target.hasAttribute('data-step')) {
+    if (target.getAttribute('role') === 'switch') {
+      showRare = !showRare
+      draw()
+      find('[role=switch]').focus({ preventScroll: true })
+    } else if (target.hasAttribute('data-step')) {
       const step = Number(target.getAttribute('data-step'))
       page += step
       find('.details').outerHTML = details()

@@ -1337,3 +1337,40 @@ tr.chosen td:first-child {
 .grid-wrap tr {
   scroll-margin-top: 43px;
 }
+.rare-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.rare-filter button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  min-height: 34px;
+  color: var(--ink);
+}
+.rare-filter i {
+  display: block;
+  width: 34px;
+  padding: 3px;
+  border-radius: 20px;
+  background: var(--dim);
+}
+.rare-filter i::before {
+  content: '';
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--card);
+}
+.rare-filter [aria-checked='true'] i {
+  background: var(--teal);
+}
+.rare-filter [aria-checked='true'] i::before {
+  margin-left: auto;
+}

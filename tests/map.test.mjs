@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { bands, chartBands, bandLink, key } from '../src/bands.ts'
+import { bands, chartBands, tableBands, bandLink, key } from '../src/bands.ts'
 const pairs = JSON.parse(readFileSync('public/data/pairs.json'))
 for (const tab of [2, 0, 1])
   test('one occurrence per pair, part ' + tab, () => {
@@ -70,4 +70,20 @@ test('chart filters keep the selected band and count hidden pairs without changi
     }
     assert.deepEqual(chartBands(rows, ordinary, true), { visible: rows, hidden: 0 })
   }
+})
+
+test('absent Korean sounds come last only in the default order', () => {
+  for (const tab of [0, 1, 2]) {
+    const rows = bands(pairs, tab)
+    const sorted = tableBands(rows)
+    const present = rows.filter((row) => row.ko).length
+    assert.ok(sorted.slice(0, present).every((row) => row.ko))
+    assert.ok(sorted.slice(present).every((row) => !row.ko))
+    assert.equal(sorted.length, rows.length)
+    for (const direction of [1, -1]) {
+      const counts = tableBands(rows, 2, direction).map((row) => row.pairs.length)
+      assert.deepEqual(counts, rows.map((row) => row.pairs.length).sort((a,b) => direction*(a-b)))
+    }
+  }
+  assert.equal(tableBands(bands(pairs, 2), 0, 1)[0].ko, '')
 })

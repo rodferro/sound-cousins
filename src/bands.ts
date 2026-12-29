@@ -80,3 +80,14 @@ export function chartBands(rows: Band[], selected: Band, showRare: boolean) {
   )
   return { visible, hidden }
 }
+
+export function tableBands(rows: Band[], column = -1, direction = -1) {
+  const fields = [(b: Band) => b.ko, (b: Band) => b.ja, (b: Band) => b.pairs.length, (b: Band) => b.share]
+  const field = fields[column]
+  return [...rows].sort((a, b) => {
+    if (column === -1) {
+      return Number(!a.ko) - Number(!b.ko) || b.pairs.length - a.pairs.length
+    }
+    return direction * (field(a) > field(b) ? 1 : field(a) < field(b) ? -1 : 0)
+  })
+}

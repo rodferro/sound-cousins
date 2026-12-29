@@ -1,4 +1,4 @@
-import { bands, chartBands, jamo, key, sound, tabs, type Band, type Pair } from './bands.ts'
+import { bands, chartBands, tableBands, jamo, key, sound, tabs, type Band, type Pair } from './bands.ts'
 import { korean, roman, type Word } from './sounds.ts'
 
 const colors = [
@@ -131,7 +131,7 @@ export function createMap(root: HTMLElement, pairs: Pair[], words: Word[]) {
   }
   let showRare = false
   let source: Word | undefined
-  let sort = 2,
+  let sort = -1,
     direction = -1,
     tab = 2,
     rows = sets[2],
@@ -171,11 +171,7 @@ export function createMap(root: HTMLElement, pairs: Pair[], words: Word[]) {
     </aside>`
   }
   function table() {
-    const keys = [(b: Band) => b.ko, (b: Band) => b.ja, size, (b: Band) => b.share]
-    const field = keys[sort]
-    const sorted = [...rows].sort(
-      (a, b) => direction * (field(a) > field(b) ? 1 : field(a) < field(b) ? -1 : 0),
-    )
+    const sorted = tableBands(rows, sort, direction)
     return `<div class="grid-wrap"><table><caption class="sr">Sound correspondences by Korean ${tabs[tab]}</caption><thead><tr>${['Korean', 'Japanese', 'Pairs', 'Share'].map((name, i) => `<th ${sort === i ? 'aria-sort="' + (direction > 0 ? 'ascending' : 'descending') + '"' : ''}><button data-sort="${i}">${name} ${sort === i ? (direction === 1 ? '↑' : '↓') : '↕'}</button></th>`).join('')}</tr></thead>
       <tbody>${sorted
         .map(

@@ -36,7 +36,7 @@ English searches prioritize exact glosses, then prefixes and substrings. A trail
 
 ## Correspondence map · M2
 
-Open `#map/endings` for the default view. Phones start in table view. Select any band or row to see its share among all pairs with the same Korean sound. The table sorts by either sound, pair count or share. Follow a sample to its word, or select a sound in the finder to highlight its base correspondence. For example, the doubled がっ in 学校 links to `#map/endings/k/ku` using がく.
+Open `#map/endings` for the default view. Phones start in table view. Select any band or row to see its share among all pairs with the same Korean sound. By default, the table lists the largest bands first and groups absent Korean sounds at the end. Sorting by a column applies to every row. Follow a sample to its word, or select a sound in the finder to highlight its base correspondence. For example, the doubled がっ in 学校 links to `#map/endings/k/ku` using がく.
 
 The finder and map share `splitSounds` in [sounds.ts](src/sounds.ts). A y glide goes with the vowel in both languages. Japanese sh, ch and j stay intact. A base ending in っ is labeled “Double” on the map because its realization depends on the next character. The chart reserves a minimum visible stroke for very small bands. “Rare” means few pairs in this dataset, not necessarily irregular. A band is rare if it has fewer than five pairs or under 5% of its Korean group. If the entire group has fewer than five pairs, the label is “Small sample” instead. The chart hides both labels by default unless the band is selected. Use **Show rare** to reveal all bands. The hidden count measures pairs. Shares use the full Korean group. The table always includes every band.
 

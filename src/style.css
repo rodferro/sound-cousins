@@ -1035,12 +1035,20 @@ dialog p:last-child {
 }
 /* Pointer inspection takes precedence over focus, then the saved selection. */
 .band path + path {
+  opacity: 0.53;
+}
+[data-selected='true'] .band path + path,
+.flow:has(.band:hover, .band:focus) .band path + path {
   opacity: 0.23;
 }
-.flow:not(:has(.band:hover, .band:focus)) .band[aria-current='true'] path + path {
+[data-selected='true']
+  .flow:not(:has(.band:hover, .band:focus))
+  .band[aria-current='true']
+  path
+  + path {
   opacity: 1;
 }
-.band:hover path + path,
+.flow:has(.band:hover) .band:hover path + path,
 .flow:not(:has(.band:hover)) .band:focus path + path {
   opacity: 1;
   stroke: var(--ink);

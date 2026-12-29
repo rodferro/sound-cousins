@@ -130,6 +130,7 @@ export function createMap(root: HTMLElement, pairs: Pair[], words: Word[]) {
     if (selected) draw()
   }
   let showRare = false
+  let explicitSelection = false
   let source: Word | undefined
   let sort = -1,
     direction = -1,
@@ -189,7 +190,7 @@ export function createMap(root: HTMLElement, pairs: Pair[], words: Word[]) {
         <p>See how Korean and Japanese sounds match across ${pairs.length.toLocaleString('en-US')} distinct reading pairs.</p>
         <div class="toolbar"><div class="categories" role="group" aria-label="Sound part">${[2, 0, 1].map((i) => `<a href="#map/${tabs[i]}" aria-current="${i === tab}">${title(tabs[i])}</a>`).join('')}</div>
         <div class="switch" role="group" aria-label="Map view">${['chart', 'table'].map((v) => `<button data-view="${v}" aria-pressed="${view === v}">${title(v)}</button>`).join('')}</div></div>
-        <div class="workspace">${view === 'chart' ? chart(rows, tab, selected, showRare) : table()}${details()}</div>
+        <div class="workspace" data-selected="${explicitSelection}">${view === 'chart' ? chart(rows, tab, selected, showRare) : table()}${details()}</div>
         <p class="map-note">Each character, Korean reading and base on’yomi counts once, however many words use it. Band widths represent pair counts. Very thin bands have a minimum visible width. Shares refer to the Korean sound in this dataset. “Rare” means few pairs in this dataset, not necessarily irregular. It marks fewer than five pairs or under 5% of the Korean sound’s pairs. “Small sample” means the Korean sound has fewer than five pairs in total. Show rare includes both labels. Selected bands always stay visible. “None” means no sound in that position. “Double” marks a doubled consonant.</p>
         ${
           tab === 2
@@ -270,6 +271,7 @@ export function createMap(root: HTMLElement, pairs: Pair[], words: Word[]) {
     if (tab === -1) tab = 2
     rows = sets[tab]
     const match = rows.find((b) => key(tab, b.ko, b.ja) === hash)
+    explicitSelection = Boolean(match)
     source = match ? word : undefined
     selected =
       match ??

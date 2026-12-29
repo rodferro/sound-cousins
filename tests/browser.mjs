@@ -108,6 +108,20 @@ try {
     assert.equal(await toggle.getAttribute('aria-checked'), 'false')
     assert.equal(await page.locator('.band').count(), 14)
     assert.equal(await page.locator('#hidden-count').innerText(), '64 pairs hidden')
+    if (width === 1366) {
+      await page.mouse.move(0, 0)
+      const opacities = () =>
+        page
+          .locator('.band path:last-child')
+          .evaluateAll((paths) => paths.map((path) => Number(getComputedStyle(path).opacity)))
+      const resting = await opacities()
+      assert.ok(resting.every((value) => value === resting[0] && value >= 0.5))
+      const band = page.locator('.band[href="#map/endings/m/n"]')
+      await band.focus()
+      assert.equal((await opacities()).filter((value) => value < resting[0]).length, 13)
+      await band.blur()
+      assert.deepEqual(await opacities(), resting)
+    }
     await toggle.click()
     assert.equal(await page.locator('#hidden-count').innerText(), '0 pairs hidden')
     assert.equal(await page.locator('.band').count(), 31)
@@ -188,6 +202,22 @@ try {
       await page.keyboard.press('Enter')
       await page.waitForSelector('.band[href="#map/endings/m/n"][aria-current="true"]')
       assert.match(await page.locator('.details').innerText(), /100%/)
+      await page.goto(url + '?linked#map/endings/p/u')
+      await page.waitForSelector('.band[aria-current=true]')
+      await page.mouse.move(0, 0)
+      const linked = await page
+        .locator('.band[aria-current=true] path:last-child')
+        .evaluate((path) => Number(getComputedStyle(path).opacity))
+      assert.ok(
+        await page
+          .locator('.band[aria-current=false] path:last-child')
+          .evaluateAll(
+            (paths, active) =>
+              paths.length > 0 &&
+              paths.every((path) => Number(getComputedStyle(path).opacity) < active),
+            linked,
+          ),
+      )
     }
     await checkPage()
     await page.close()

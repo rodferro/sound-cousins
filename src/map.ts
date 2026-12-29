@@ -28,9 +28,9 @@ const description = (tab: number, b: Band) =>
   b.total +
   ' pairs, ' +
   share(b) +
-  (b.exception ? ', exception' : '')
+  (b.badge ? ', ' + b.badge : '')
 const origin = (tab: number, k: string) => `<span lang="ko">${jamo(tab, k)}</span> ${sound(tab, k)}`
-const rare = (b: Band) => (b.exception ? '<span class="rare">Exception</span>' : '')
+const rare = (b: Band) => (b.badge ? `<span class="rare">${b.badge}</span>` : '')
 const title = (s: string) => s[0].toUpperCase() + s.slice(1)
 const pageSize = 5
 
@@ -187,7 +187,7 @@ export function createMap(root: HTMLElement, pairs: Pair[], words: Word[]) {
         <div class="toolbar"><div class="categories" role="group" aria-label="Sound part">${[2, 0, 1].map((i) => `<a href="#map/${tabs[i]}" aria-current="${i === tab}">${title(tabs[i])}</a>`).join('')}</div>
         <div class="switch" role="group" aria-label="Map view">${['chart', 'table'].map((v) => `<button data-view="${v}" aria-pressed="${view === v}">${title(v)}</button>`).join('')}</div></div>
         <div class="workspace">${view === 'chart' ? chart(rows, tab, selected) : table()}${details()}</div>
-        <p class="map-note">Each character, Korean reading and base on’yomi counts once, however many words use it. Band widths represent pair counts. Very thin bands have a minimum visible width. Shares refer to the Korean sound in this dataset. Exceptions have fewer than five pairs or under 5% of that sound’s pairs. “None” means no sound in that position. “Double” marks a doubled consonant.</p>
+        <p class="map-note">Each character, Korean reading and base on’yomi counts once, however many words use it. Band widths represent pair counts. Very thin bands have a minimum visible width. Shares refer to the Korean sound in this dataset. “Rare” means few pairs in this dataset, not necessarily irregular. It marks fewer than five pairs or under 5% of the Korean sound’s pairs. “Small sample” means the Korean sound has fewer than five pairs in total. “None” means no sound in that position. “Double” marks a doubled consonant.</p>
         ${
           tab === 2
             ? `<div class="story"><span lang="ja">十</span><div><h2>Where did the final <i>p</i> go?</h2>

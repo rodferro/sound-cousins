@@ -18,13 +18,15 @@ for (const tab of [2, 0, 1])
       )
     }
   })
-test('endings and exceptions', () => {
+test('endings and rare bands', () => {
   const r = bands(pairs, 2)
   const find = (k, j) => r.find((b) => b.ko === k && b.ja === j)
   assert.equal(find('m', 'n').share, 1)
   assert.equal(find('p', 'u').pairs.length, 62)
   assert.equal(find('p', 'u').total, 79)
-  assert.ok(find('p', 'n').exception)
+  assert.equal(find('p', 'n').badge, 'Rare')
+  assert.equal(find('ng', '').badge, 'Rare')
+  assert.equal(find('p', 'u').badge, '')
   assert.equal(bandLink(2, '학', 'がく'), '#map/endings/k/ku')
 })
 test('every word links to its own pair, including changed surfaces', () => {
@@ -42,4 +44,13 @@ test('every word links to its own pair, including changed surfaces', () => {
         assert.ok(links.has(bandLink(tab, k, base).slice(1) + '/' + w.id + '/' + w.characters[i])),
       )
   }
+})
+
+test('Small sample takes precedence below five pairs in the Korean group', () => {
+  const pair = { korean: '각', base: 'かく' }
+  const group = (count) => bands(Array(count).fill(pair), 2)[0]
+  assert.equal(group(4).badge, 'Small sample')
+  assert.equal(group(5).badge, '')
+  const rows = bands(pairs, 0)
+  assert.equal(rows.find((b) => b.ko === 'kk').badge, 'Small sample')
 })

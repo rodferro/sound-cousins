@@ -7,7 +7,7 @@ export type Band = {
   pairs: Pair[]
   total: number
   share: number
-  exception: boolean
+  badge: '' | 'Rare' | 'Small sample'
 }
 export const tabs = ['initials', 'vowels', 'endings']
 const hangul: Record<string, string>[] = [
@@ -60,13 +60,14 @@ export function bands(pairs: Pair[], tab: number) {
       id = key(tab, k, j)
     totals.set(k, (totals.get(k) || 0) + 1)
     if (!groups.has(id))
-      groups.set(id, { ko: k, ja: j, pairs: [], total: 0, share: 0, exception: false })
+      groups.set(id, { ko: k, ja: j, pairs: [], total: 0, share: 0, badge: '' })
     groups.get(id)!.pairs.push(p)
   }
   for (const group of groups.values()) {
     group.total = totals.get(group.ko)!
     group.share = group.pairs.length / group.total
-    group.exception = group.share < 0.05 || group.pairs.length < 5
+    if (group.total < 5) group.badge = 'Small sample'
+    else if (group.share < 0.05 || group.pairs.length < 5) group.badge = 'Rare'
   }
   return [...groups.values()]
 }

@@ -59,7 +59,9 @@ Open `#map/endings` for the default view. Phones start in table view. Select any
 
 The finder and map share `splitSounds` in [sounds.ts](../src/sounds.ts). A y glide goes with the vowel in both languages. Japanese sh, ch and j stay intact. A base ending in っ is labeled “Double” on the map because its realization depends on the next character. The chart reserves a minimum visible stroke for very small bands. “Rare” means few pairs in this dataset, not necessarily irregular. A band is rare if it has fewer than five pairs or under 5% of its Korean group. If the entire group has fewer than five pairs, the label is “Small sample” instead. The chart hides both labels by default unless the band is selected. Use **Show rare** to reveal all bands. The hidden count measures pairs. Shares use the full Korean group. The table always includes every band.
 
-The [historical note on 十 in Vance (2022), p. 94](https://books.google.com/books?id=35alzgEACAAJ) describes earlier Japanese spelling and pronunciation. The percentages on the map are calculated from the pinned data. The [README test](../tests/readme.test.mjs) checks the two dataset counts and recomputes the six ending percentages. It adds the counts for the listed Japanese endings before dividing by all pairs with that Korean ending, including hidden bands. It rounds once to one decimal place.
+**十** — In Korean, <span lang="ko">십</span> (<i>sip</i>) keeps the old final <i>-p</i>. Japanese once spelled the same ending with <span lang="ja">ふ</span>, which was originally pronounced closer to <i>pu</i>. Over time the consonant weakened and disappeared, and the vowels merged: <span lang="ja">じふ</span> became <span lang="ja">じゅう</span> (<i>jū</i>). [Vance (2022), p. 94](https://doi.org/10.1515/9783110755107)
+
+The percentages on the map are calculated from the pinned data. The [README test](../tests/readme.test.mjs) checks the two dataset counts and recomputes the six ending percentages. It adds the counts for the listed Japanese endings before dividing by all pairs with that Korean ending, including hidden bands. It rounds once to one decimal place.
 
 ## Data contract
 

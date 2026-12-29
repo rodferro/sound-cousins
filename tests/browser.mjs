@@ -97,6 +97,12 @@ try {
     await page.click('#finder-link')
     await page.click('#map-link')
     await page.waitForSelector('.story')
+    const story = page.locator('.story')
+    assert.deepEqual(await story.locator('p [lang="ko"]').allTextContents(), ['십'])
+    assert.deepEqual(await story.locator('p [lang="ja"]').allTextContents(), ['ふ', 'じふ', 'じゅう'])
+    assert.match(await story.locator('p').innerText(), /spelled the same ending with ふ, which was originally pronounced closer to pu/)
+    const citation = story.getByRole('link', { name: 'Vance (2022), p. 94', exact: true })
+    assert.equal(await citation.getAttribute('href'), 'https://doi.org/10.1515/9783110755107')
     const phone = width < 701
     assert.equal(await page.locator('table').isVisible(), phone)
     if (phone) assert.equal(await page.locator('.grid-wrap').evaluate((e) => e.scrollTop), 0)

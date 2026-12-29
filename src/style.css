@@ -1033,20 +1033,20 @@ dialog p:last-child {
   stroke-linecap: butt;
   pointer-events: stroke;
 }
+/* Pointer inspection takes precedence over focus, then the saved selection. */
 .band path + path {
-  opacity: 0.53;
+  opacity: 0.23;
 }
-.band[aria-current='true'] path + path,
-.band:hover path + path,
-.band:focus path + path {
+.flow:not(:has(.band:hover, .band:focus)) .band[aria-current='true'] path + path {
   opacity: 1;
 }
 .band:hover path + path,
-.band:focus path + path {
+.flow:not(:has(.band:hover)) .band:focus path + path {
+  opacity: 1;
   stroke: var(--ink);
 }
-.flow:has(.band:hover, .band:focus-visible) .band:not(:hover, :focus-visible) path + path {
-  opacity: 0.23;
+.flow:has(.band:hover, .band:focus) svg > path {
+  visibility: hidden;
 }
 .hover-note {
   text-align: center;
